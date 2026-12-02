@@ -1,0 +1,13 @@
+# Dev toolchain: installed into .venv by scripts/setup-env.sh
+pytest>=8
+pytest-timeout        # kill hung concurrency tests: pytest --timeout=10
+pytest-xdist          # parallel test runs: pytest -n auto
+pytest-cov            # coverage: pytest --cov=src
+hypothesis            # property-based tests for invariants
+ruff                  # lint + format in one fast tool
+mypy                  # type checking
+pyright               # type checking (also used by the pyright-lsp plugin)
+fastapi               # REST variant
+uvicorn               # run the API
+httpx                 # FastAPI TestClient + HTTP calls
+pydantic>=2           # request/response models
