@@ -1,6 +1,12 @@
+# Python and tool caches (anywhere in the repo, including workspace projects)
 __pycache__/
-.pytest_cache/
 *.pyc
-.DS_Store
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
 .venv/
+.DS_Store
+
+# Private prep notes, never pushed
 live_runthough.md

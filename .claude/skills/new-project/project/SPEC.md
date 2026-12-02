@@ -20,6 +20,12 @@ _Last updated:_
 | Entity | Fields | Identity | Notes |
 |---|---|---|---|
 
+**Class design** (who owns what; draw it before prompting):
+```
+ServiceClass ──owns──> Repo (Protocol) ──stores──> Entity
+     └── uses ──> Clock, Policy/Strategy (Protocol)
+```
+
 ## 6. State machine (if any)
 ```
 STATE_A --op--> STATE_B
@@ -37,13 +43,25 @@ Invalid transitions raise: `InvalidTransition`
 ## 9. Concurrency and consistency
 -
 
-## 10. Decisions (A/B and why)
+## 10. Build plan (3–5 steps, said aloud before the first prompt)
+1. Models + errors (entities, enums, invariants)
+2. Core operation(s) on the service class
+3. Second operation / state changes / validation
+4. Interface (HTTP/CLI) + demo
+5. (stretch) concurrency or the first extension
+
+## 11. Extension points (likely follow-ups → where they plug in, without a rewrite)
+| Likely follow-up | Plugs in at | Built now? |
+|---|---|---|
+|  |  | no: seam only |
+
+## 12. Decisions (A/B and why)
 | Decision | Options | Chosen | Why | Revisit if |
 |---|---|---|---|---|
 
-## 11. Open questions / assumptions
+## 13. Open questions / assumptions
 - ASSUMPTION:
 - OPEN:
 
-## 12. Production follow-ups (not needed for the MVP)
+## 14. Production follow-ups (not needed for the MVP)
 -

@@ -7,7 +7,9 @@ argument-hint: [project-name]
 Project: `workspace/$0/` (default: the most recently modified folder in `workspace/`).
 
 1. `make test` → record results. If any test is marked `concurrency`, run `make concurrency` (3×).
-2. Traceability: a table of SPEC §3 operations + §8 rules → test name(s) → status. Flag **uncovered** rows.
+   **Supplied codebase (no Makefile)?** Use the `Run tests:` command from `ORIENTATION.md`, and the repo's own lint/type
+   tools if it has them. Don't impose my ruff/mypy rules on code I didn't write; match its conventions.
+2. Traceability: a table of SPEC §3 operations + §8 rules (or, for a supplied codebase, the task's requirements) → test name(s) → status. Flag **uncovered** rows.
 3. Probe: write a throwaway script in the scratchpad (not the repo) that calls the public API with nasty inputs
    (empty, zero, negative, None, huge, duplicate ids, unknown ids, repeated ops, out-of-order calls). Report anything
    that doesn't raise a domain error or that corrupts state.

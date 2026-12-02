@@ -21,13 +21,38 @@ respond to new information, not raw speed.
 
 - Python 3.10, stdlib first, `pytest`, `dataclasses` + `enum`, type hints everywhere.
 - Toolchain is in `.venv` (ruff, mypy, pyright, hypothesis, fastapi, uvicorn); project Makefiles use it automatically.
-- New project: `/new-project <name> [--api|--cli]` → `workspace/<name>/` with SPEC.md, NOTES.md,
-  `src/app/{errors,clock,demo}.py`, tests with markers, and a Makefile (`test`, `check`, `demo`, `serve`, `concurrency`).
+- New project: `/new-project <name> [--api|--cli]` → `workspace/<name>/` with SPEC.md, CLAUDE.md, `pyproject.toml`
+  (pytest + ruff + mypy settings), `src/app/{errors,clock,demo}.py`, tests with markers, and a Makefile
+  (`test`, `check`, `show`, `demo`, `serve`, `concurrency`).
 - Inject time through `app.clock` (FakeClock in tests). Never `time.sleep` in tests.
+
+## Code structure (layered: one responsibility per module)
+
+| Module | Holds | Never |
+|---|---|---|
+| `models.py` | `@dataclass` entities, `Enum` states, transition tables | I/O, locks, workflows |
+| `errors.py` | domain errors (`ValidationError`, `NotFound`, `Conflict`, `InvalidTransition`, + domain-specific) | generic `ValueError` for callers |
+| `repo.py` (if storage) | in-memory store behind a small `Protocol` | business rules |
+| `service.py` | **one class** with the SPEC §7 operations; clock, repo and lock injected/owned here | HTTP/CLI, printing |
+| `api.py` / `cli.py` | thin: parse → call service → map errors to status/exit codes | logic |
+
+## Readability (enforced by `make check` via `pyproject.toml`)
+
+- Domain names from the spec; small functions (≲ 25 lines); guard clauses first; named constants, no magic numbers.
+- Type hints everywhere; one-line docstring on each public method naming the errors it raises.
+- State machines as a table + one `_transition()` helper. One lock per service; read-check-write under it.
+- Comments say *why* and cite the spec (`# R4: …`). No dead code, no print debugging.
+
+## Never take correctness shortcuts (a failure even when tests pass)
+
+- Never delete, skip or weaken a test to make it pass. No `Any`, `cast()`, `# type: ignore`, swallowed exceptions or
+  hardcoded values that only satisfy a test. No abstractions the spec didn't ask for (seams in SPEC §11 only).
+- Be concise: minimal comments, no unrequested features.
 
 ## Skills and agents
 
-`/new-project` → `/spec` → `/scaffold` → `/checkpoint` (per slice) → `/verify` → `/bug-hunt`.
+New code: `/new-project` → `/spec` → `/scaffold` → `/checkpoint` (per slice) → `/verify` → `/bug-hunt`.
+Existing code: `/new-project <path-or-url> --existing` (orient) → `/spec` (the change only) → `/scaffold` (failing tests) → `/checkpoint` → `/verify` → `/bug-hunt`. Match its conventions.
 Subagents: `spec-goldfish` (fresh-eyes spec review), `test-writer`, `bug-hunter`, `spec-auditor`.
 
 ## Never

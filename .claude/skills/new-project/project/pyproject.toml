@@ -1,0 +1,55 @@
+# All tool settings in one place. `make check` = ruff + mypy + pytest with these rules.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "acceptance: one per MVP operation (SPEC §3)",
+  "rule: one per SPEC rule R#",
+  "edge: boundary / invalid input / idempotency",
+  "concurrency: multi-threaded invariant checks",
+  "followup: added for a change request after the MVP",
+]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",  # errors, unused names
+  "I",            # import order
+  "N",            # naming
+  "B",            # bugbear: mutable defaults etc.
+  "UP",           # modern syntax
+  "SIM", "C4", "RET",  # simpler conditionals, comprehensions, returns
+  "C90", "PL",    # complexity, too many args/branches, magic numbers
+  "BLE",          # blind `except Exception`
+  "PGH003",       # blanket `# type: ignore`
+  "ANN401",       # `Any` in signatures
+  "T20",          # leftover print()
+]
+ignore = ["E501", "N818"]  # line length is the formatter's job; NotFound reads better than NotFoundError
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6
+max-branches = 10
+max-statements = 30
+
+[tool.ruff.lint.per-file-ignores]
+"src/app/demo.py" = ["T20"]
+"src/app/cli.py" = ["T20"]
+"tests/**" = ["PLR0913", "PLR0915", "N802", "PLR2004", "T20"]
+
+[tool.mypy]
+python_version = "3.10"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
